@@ -1,9 +1,8 @@
 package id.banking.coresimulation.service.impl;
 
 import id.banking.coresimulation.constant.TransactionStatus;
-import id.banking.coresimulation.constant.TransferType;
-import id.banking.coresimulation.dto.TransferRequest;
-import id.banking.coresimulation.dto.TransferResponse;
+import id.banking.coresimulation.constant.TransactionType;
+import id.banking.coresimulation.dto.*;
 import id.banking.coresimulation.entity.CustomerAccount;
 import id.banking.coresimulation.entity.TransactionHistory;
 import id.banking.coresimulation.exception.DataNotFoundException;
@@ -12,14 +11,18 @@ import id.banking.coresimulation.exception.InsufficientBalanceException;
 import id.banking.coresimulation.repository.CustomerAccountRepository;
 import id.banking.coresimulation.repository.TransactionHistoryRepository;
 import id.banking.coresimulation.service.TransactionService;
+import id.banking.coresimulation.util.DateUtil;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
-import java.util.Date;
-import java.util.List;
-import java.util.UUID;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -27,7 +30,7 @@ import java.util.UUID;
 public class TransactionServiceImpl implements TransactionService {
 
     private final CustomerAccountRepository  customerAccountRepository;
-    private final TransactionHistoryRepository transactionHistory;
+    private final TransactionHistoryRepository transactionHistoryRepository;
 
     @Override
     @Transactional
@@ -50,10 +53,10 @@ public class TransactionServiceImpl implements TransactionService {
             customerAccountRepository.save(sender);
             customerAccountRepository.save(receiver);
 
-            TransactionHistory debitHistory = constructDatabaseTransactionHistory(transferRequest,TransferType.DEBIT);
-            TransactionHistory creditHistory = constructDatabaseTransactionHistory(transferRequest,TransferType.CREDIT);
+            TransactionHistory debitHistory = constructDatabaseTransactionHistory(transferRequest, TransactionType.DEBIT);
+            TransactionHistory creditHistory = constructDatabaseTransactionHistory(transferRequest, TransactionType.CREDIT);
 
-            transactionHistory.saveAll(List.of(debitHistory, creditHistory));
+            transactionHistoryRepository.saveAll(List.of(debitHistory, creditHistory));
 
             return TransferResponse.builder().success(true)
                     .amount(transferRequest.getAmount())
@@ -91,28 +94,26 @@ public class TransactionServiceImpl implements TransactionService {
                 .orElseThrow(() -> new DataNotFoundException("Destination account not found"));
 
         transferRequest.setCustomerId(sourceAccount.getCustomerId());
-        transferRequest.setCustomerIdDestination(sourceAccount.getCustomerId());
+        transferRequest.setCustomerIdDestination(destAccount.getCustomerId());
         // 4. validation balance
         if (sourceAccount.getBalance()
                 .compareTo(transferRequest.getAmount().add(sourceAccount.getHoldBalance())) < 0) {
             throw new InsufficientBalanceException("Insufficient balance");
         }
-
-
     }
 
     @Override
     public TransactionHistory constructDatabaseTransactionHistory(TransferRequest transferRequest,
-                                                                  TransferType  transferType) {
+                                                                  TransactionType transactionType) {
         TransactionHistory transactionHistory = new TransactionHistory();
 
 
-        Long CustomerId = transferType.name().equalsIgnoreCase(TransferType.DEBIT.name())  ?
+        Long CustomerId = transactionType.name().equalsIgnoreCase(TransactionType.DEBIT.name())  ?
                 transferRequest.getCustomerId() : transferRequest.getCustomerIdDestination();
 
         String referenceNo = UUID.randomUUID().toString();
         transactionHistory.setTrxStatus(TransactionStatus.SUCCESS.name());
-        transactionHistory.setTrxType(transferType.name());
+        transactionHistory.setTrxType(transactionType.name());
         transactionHistory.setTrxTime(new Date());
         transactionHistory.setReferenceNo(referenceNo);
         transactionHistory.setDescription(transferRequest.getDescription());
@@ -122,5 +123,56 @@ public class TransactionServiceImpl implements TransactionService {
         transactionHistory.setDestinationAccountName(transferRequest.getDestinationName());
         transactionHistory.setCustomerId(CustomerId);
         return transactionHistory;
+    }
+
+    @Override
+    public PagingBaseResponse<TransactionHistoryDto> lastHistoryTransactions(PagingBaseRequest transferRequest) {
+        log.info("star transactionHistory");
+        try {
+            PagingBaseResponse<TransactionHistoryDto>  response = new PagingBaseResponse<>();
+            List<TransactionHistoryDto> data = new ArrayList<>();
+            Optional<CustomerAccount> customerAccount = customerAccountRepository.findByAccountNumber(transferRequest.getAccountNumber());
+            customerAccount.orElseThrow(() -> new DataNotFoundException("Account not found"));
+
+            LocalDateTime thirtyDaysAgo = LocalDateTime.now().minusDays(30);
+            Date fromDate = Date.from(thirtyDaysAgo.atZone(ZoneId.systemDefault()).toInstant());
+            PageRequest pageable = PageRequest.of(transferRequest.getPage(), transferRequest.getSize(),
+                    Sort.by(Sort.Direction.DESC,
+                            "createdAt"));
+
+            Page<TransactionHistory> transactionHistories = transactionHistoryRepository.findLast30DaysByAccount(
+                    customerAccount.get().getAccountNumber(),
+                    fromDate,
+                    customerAccount.get().getCustomerId(),pageable
+            );
+
+            transactionHistories.stream()
+                    .forEach(trxHistory -> data.add(TransactionHistoryDto.builder()
+                                    .dateTrx(DateUtil.convertDatetoString(trxHistory.getTrxTime(),null))
+                                    .description(trxHistory.getDescription())
+                                    .trxType(trxHistory.getTrxType())
+                                    .srcAccount(trxHistory.getAccountNumber())
+                                    .amount(trxHistory.getAmount())
+                                    .trxStatus(trxHistory.getTrxStatus())
+                                    .referenceNo(trxHistory.getReferenceNo())
+                                    .destAccount(trxHistory.getDestinationAccountNumber())
+                            .build()));
+            response.setData(data);
+            response.setSize(transactionHistories.getSize());
+            response.setTotalPages(transactionHistories.getTotalPages());
+            response.setPage(transactionHistories.getNumber());
+            return response;
+
+        }catch(DataNotFoundException e) {
+            throw new DataNotFoundException(e.getMessage());
+        }catch(Exception e) {
+            log.error("error transaction history : {}",e.getMessage());
+            throw  new GeneralException(e.getMessage());
+        }
+    }
+
+    @Override
+    public PagingBaseResponse<TransactionHistoryDto> filterHistoryTransactions(PagingBaseRequest transferRequest) {
+        return null;
     }
 }

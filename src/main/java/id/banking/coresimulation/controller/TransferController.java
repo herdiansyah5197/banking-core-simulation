@@ -1,7 +1,6 @@
 package id.banking.coresimulation.controller;
 
-import id.banking.coresimulation.dto.TransferRequest;
-import id.banking.coresimulation.dto.TransferResponse;
+import id.banking.coresimulation.dto.*;
 import id.banking.coresimulation.service.TransactionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +18,16 @@ public class TransferController {
     @PostMapping("/transfer-on-us")
     public TransferResponse detailCustomer(@RequestBody @Valid TransferRequest request)  {
         return transactionService.transferOnUs(request);
+    }
+
+    @PostMapping("/last-history")
+    public PagingBaseResponse<TransactionHistoryDto> lastHistory(@RequestBody @Valid PagingBaseRequest request)  {
+        return transactionService.lastHistoryTransactions(request);
+    }
+
+    @PostMapping("/filter-history")
+    public PagingBaseResponse<TransactionHistoryDto> filterHistory(@RequestBody @Valid TransactionHistoryRequest request)  {
+        return transactionService.filterHistoryTransactions(request);
     }
 
 }

@@ -1,5 +1,5 @@
 package id.banking.coresimulation.constant;
 
-public enum TransferType {
+public enum TransactionType {
     DEBIT,CREDIT
 }
