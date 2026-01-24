@@ -1,0 +1,82 @@
+version: "3.8"
+
+services:
+  redis:
+    image: redis:7
+    container_name: redis-simulation
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    networks:
+      - banking-network
+
+  postgres:
+    image: postgres:15
+    container_name: postgres-core
+
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - banking-network
+
+  account-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: banking-core-simulation
+    ports:
+      - "8081:8081"
+    depends_on:
+      - redis
+      - postgres
+    environment:
+      SPRING_APPLICATION_NAME: core-simulation
+      SPRING_PROFILES_ACTIVE: dev
+      SERVER_PORT: 8081
+      SERVER_SERVLET_CONTEXT_PATH: /api/core-simulation
+
+      SPRING_JPA_DEFER_DATASOURCE_INITIALIZATION: "true"
+
+      # Redis
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+
+      # PostgreSQL
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/postgres
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: password
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
+
+      # JPA
+      SPRING_JPA_DATABASE_PLATFORM: org.hibernate.dialect.PostgreSQLDialect
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+      SPRING_JPA_SHOW_SQL: "true"
+      SPRING_JPA_PROPERTIES_HIBERNATE_FORMAT_SQL: "true"
+      SPRING_JPA_PROPERTIES_HIBERNATE_DEFAULT_SCHEMA: banking_simulation
+
+      # Flyway
+      SPRING_FLYWAY_ENABLED: "true"
+      SPRING_FLYWAY_BASELINE_ON_MIGRATE: "true"
+      SPRING_FLYWAY_LOCATIONS: classpath:db/migration
+      SPRING_FLYWAY_SCHEMAS: banking_simulation
+      SPRING_FLYWAY_TABLE: flyway_schema_history
+
+      # Swagger
+      SPRINGDOC_API_DOCS_ENABLED: "true"
+      SPRINGDOC_SWAGGER_UI_ENABLED: "true"
+
+    networks:
+      - banking-network
+
+networks:
+  banking-network:
+    driver: bridge
+
+volumes:
+  postgres_data:

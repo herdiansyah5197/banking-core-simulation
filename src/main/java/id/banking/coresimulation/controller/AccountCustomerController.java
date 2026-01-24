@@ -1,30 +1,28 @@
 package id.banking.coresimulation.controller;
 
-import id.banking.coresimulation.dto.InquiryAccountRequest;
-import id.banking.coresimulation.dto.InquiryAccountResponse;
-import id.banking.coresimulation.repository.AccountDataRepository;
-import id.banking.coresimulation.service.AccountDataService;
+import id.banking.coresimulation.dto.BalanceCustomerResponse;
+import id.banking.coresimulation.dto.DetailCustomerResponse;
+import id.banking.coresimulation.service.CustomerAccountService;
+import id.banking.coresimulation.service.CustomerDetailsService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.*;
 
-@RequestMapping("/v1/gateway")
+@RequestMapping("/v1/gateway/account")
 @RequiredArgsConstructor
+@RestController
 public class AccountCustomerController {
 
 
-    private AccountDataService accountDataService;
+    private final CustomerDetailsService customerDetailsService;
+    private final CustomerAccountService customerAccountService;
 
+    @GetMapping("/inquiry-detail-customer")
+    public DetailCustomerResponse detailCustomer(@RequestParam String cif)  {
+        return customerDetailsService.inquiryDetailCustomer(cif);
+    }
 
-    @PostMapping("/inquiry-account")
-    public Object inquiryAccountResponse(@RequestBody String account)  {
-        InquiryAccountRequest inquiryAccountRequest = InquiryAccountRequest.builder()
-                .accNum(account)
-                .build();
-        Object  response =  accountDataService.inquiryAccountRequest(inquiryAccountRequest);
-        return ResponseEntity
-                .ok(response);
+    @GetMapping("/inquiry-balance")
+    public BalanceCustomerResponse inquiryBalance(@RequestParam String accountNumber)  {
+        return customerAccountService.inquiryBalanceCustomer(accountNumber);
     }
 }

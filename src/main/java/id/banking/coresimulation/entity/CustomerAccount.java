@@ -15,7 +15,7 @@ import java.util.Date;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class AccountData {
+public class CustomerAccount {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -34,9 +34,6 @@ public class AccountData {
     @Column(length = 50, name = "modified_by")
     private String modifiedBy;
 
-    @Column(name = "is_deleted")
-    private Boolean isDeleted;
-
     @Column(name = "customer_id")
     private Long customerId;
 
@@ -46,13 +43,14 @@ public class AccountData {
     @Column(name = "account_status")
     private Integer accountStatus;
 
-    @Column(name = "account_status")
-    private BigDecimal amount;
+    @Column(name = "balance")
+    private BigDecimal balance;
+
+    @Column(name = "hold_balance")
+    private BigDecimal holdBalance;
 
     @Column(name = "currency")
     private String currency;
 
-    @Column(name = "cif")
-    private String cif;
 }
 
