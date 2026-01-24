@@ -27,4 +27,6 @@ public interface CustomerAccountRepository extends JpaRepository<CustomerAccount
     """)
     Optional<BalanceCustomerResponse> inquiryBalance(@Param("accNum") String accNum);
 
+    Optional<CustomerAccount> findByAccountNumber(String accNum);
+
 }

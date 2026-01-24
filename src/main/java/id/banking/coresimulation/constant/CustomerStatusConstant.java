@@ -3,10 +3,10 @@ package id.banking.coresimulation.constant;
 public enum CustomerStatusConstant {
 
 
-    ACTIVE(0, "Active"),
-    BLOCKED(1, "Blocked"),
-    CLOSE(2, "Closed"),
-    DORMANT(3, "Dormant");
+    ACTIVE(1, "Active"),
+    BLOCKED(2, "Blocked"),
+    CLOSE(3, "Closed"),
+    DORMANT(4, "Dormant");
 
 
     private final int status;
