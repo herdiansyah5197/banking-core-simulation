@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/v1/gateway/transaction")
 @RequiredArgsConstructor
 @RestController
-public class TransferController {
+public class TransactionController {
 
 
 

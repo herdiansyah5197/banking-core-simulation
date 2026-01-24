@@ -27,5 +27,20 @@ public interface TransactionHistoryRepository extends JpaRepository<TransactionH
             Pageable pageable
     );
 
+    @Query("""
+    SELECT t FROM TransactionHistory t
+    WHERE (t.accountNumber = :accountNumber OR t.destinationAccountNumber = :accountNumber)
+      AND t.customerId = :customerId
+      AND t.trxTime BETWEEN :startDate AND :endDate
+    ORDER BY t.trxTime DESC
+""")
+    Page<TransactionHistory> findByAccountAndDateRange(
+            @Param("accountNumber") String accountNumber,
+            @Param("customerId") Long customerId,
+            @Param("startDate") Date startDate,
+            @Param("endDate") Date endDate,
+            Pageable pageable
+    );
+
 
 }

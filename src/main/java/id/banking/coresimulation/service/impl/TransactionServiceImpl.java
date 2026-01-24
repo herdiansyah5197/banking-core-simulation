@@ -127,7 +127,7 @@ public class TransactionServiceImpl implements TransactionService {
 
     @Override
     public PagingBaseResponse<TransactionHistoryDto> lastHistoryTransactions(LastTransactionHistoryRequest transferRequest) {
-        log.info("star transactionHistory");
+        log.info("star last transactionHistory");
         try {
             PagingBaseResponse<TransactionHistoryDto>  response = new PagingBaseResponse<>();
             List<TransactionHistoryDto> data = new ArrayList<>();
@@ -147,16 +147,9 @@ public class TransactionServiceImpl implements TransactionService {
             );
 
             transactionHistories.stream()
-                    .forEach(trxHistory -> data.add(TransactionHistoryDto.builder()
-                                    .dateTrx(DateUtil.convertDatetoString(trxHistory.getTrxTime(),null))
-                                    .description(trxHistory.getDescription())
-                                    .trxType(trxHistory.getTrxType())
-                                    .srcAccount(trxHistory.getAccountNumber())
-                                    .amount(trxHistory.getAmount())
-                                    .trxStatus(trxHistory.getTrxStatus())
-                                    .referenceNo(trxHistory.getReferenceNo())
-                                    .destAccount(trxHistory.getDestinationAccountNumber())
-                            .build()));
+                    .forEach(trxHistory ->
+                            data.add(buildTransactionDto(trxHistory)));
+
             response.setData(data);
             response.setSize(transactionHistories.getSize());
             response.setTotalPages(transactionHistories.getTotalPages());
@@ -166,13 +159,63 @@ public class TransactionServiceImpl implements TransactionService {
         }catch(DataNotFoundException e) {
             throw new DataNotFoundException(e.getMessage());
         }catch(Exception e) {
-            log.error("error transaction history : {}",e.getMessage());
+            log.error("error last transaction history : {}",e.getMessage());
             throw new GeneralException(e.getMessage());
         }
     }
 
     @Override
-    public PagingBaseResponse<TransactionHistoryDto> filterHistoryTransactions(TransactionHistoryFilterRequest transferRequest) {
-        return null;
+    public PagingBaseResponse<TransactionHistoryDto> filterHistoryTransactions(TransactionHistoryFilterRequest request) {
+        log.info("star filterHistoryTransactions");
+        try {
+            PagingBaseResponse<TransactionHistoryDto>  response = new PagingBaseResponse<>();
+            List<TransactionHistoryDto> data = new ArrayList<>();
+            Optional<CustomerAccount> customerAccount = customerAccountRepository.findByAccountNumber(request.getAccountNumber());
+            customerAccount.orElseThrow(() -> new DataNotFoundException("Account not found"));
+
+            Date startDate = DateUtil.convertStringToDate(request.getStartDate(),"yyyy-MM-dd");
+            Date endDate = DateUtil.convertStringToDate(request.getEndDate(),"yyyy-MM-dd");
+
+            PageRequest pageable = PageRequest.of(request.getPage(), request.getSize(),
+                    Sort.by(Sort.Direction.DESC,
+                            "trxTime"));
+
+            Page<TransactionHistory> transactionHistories = transactionHistoryRepository.findByAccountAndDateRange(
+                    customerAccount.get().getAccountNumber(),
+                    customerAccount.get().getCustomerId(),
+                    startDate,
+                    endDate,
+                    pageable
+            );
+
+            transactionHistories.stream()
+                    .forEach(trxHistory ->
+                            data.add(buildTransactionDto(trxHistory)));
+
+            response.setData(data);
+            response.setSize(transactionHistories.getSize());
+            response.setTotalPages(transactionHistories.getTotalPages());
+            response.setPage(transactionHistories.getNumber());
+            return response;
+
+        }catch(DataNotFoundException e) {
+            throw new DataNotFoundException(e.getMessage());
+        }catch(Exception e) {
+            log.error("error transaction history filter: {}",e.getMessage());
+            throw new GeneralException(e.getMessage());
+        }
+    }
+
+    public TransactionHistoryDto buildTransactionDto(TransactionHistory trxHistory) {
+        return TransactionHistoryDto.builder()
+                .dateTrx(DateUtil.convertDatetoString(trxHistory.getTrxTime(),null))
+                .description(trxHistory.getDescription())
+                .trxType(trxHistory.getTrxType())
+                .srcAccount(trxHistory.getAccountNumber())
+                .amount(trxHistory.getAmount())
+                .trxStatus(trxHistory.getTrxStatus())
+                .referenceNo(trxHistory.getReferenceNo())
+                .destAccount(trxHistory.getDestinationAccountNumber())
+                .build();
     }
 }
