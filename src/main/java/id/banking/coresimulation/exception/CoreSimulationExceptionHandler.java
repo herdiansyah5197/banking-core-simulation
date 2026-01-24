@@ -30,7 +30,7 @@ public class CoreSimulationExceptionHandler extends ResponseEntityExceptionHandl
     }
 
     @ExceptionHandler(GeneralException.class)
-    public ResponseEntity<Object> errorServer(DataNotFoundException e) {
+    public ResponseEntity<Object> errorServer(GeneralException e) {
         log.info("Handling generalException");
 
         ErrorDtoResponse errorDetail = ErrorDtoResponse.builder()

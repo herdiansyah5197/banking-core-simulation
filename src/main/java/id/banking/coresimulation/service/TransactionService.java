@@ -9,6 +9,6 @@ public interface TransactionService {
     void validateTransaction(TransferRequest transferRequest);
     TransactionHistory constructDatabaseTransactionHistory(TransferRequest transferRequest,
                                                            TransactionType transactionType);
-    PagingBaseResponse<TransactionHistoryDto> lastHistoryTransactions(PagingBaseRequest transferRequest);
-    PagingBaseResponse<TransactionHistoryDto> filterHistoryTransactions(PagingBaseRequest transferRequest);
+    PagingBaseResponse<TransactionHistoryDto> lastHistoryTransactions(LastTransactionHistoryRequest transferRequest);
+    PagingBaseResponse<TransactionHistoryDto> filterHistoryTransactions(TransactionHistoryFilterRequest transferRequest);
 }

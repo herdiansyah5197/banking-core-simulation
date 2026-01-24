@@ -5,15 +5,16 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
 
 import java.io.Serial;
 import java.io.Serializable;
 
 @AllArgsConstructor
 @NoArgsConstructor
-@Builder
+@SuperBuilder
 @Data
-public class TransactionHistoryRequest extends PagingBaseRequest implements Serializable {
+public class TransactionHistoryFilterRequest extends PagingBaseRequest implements Serializable {
 
     @Serial
     private static final long serialVersionUID = -3339375400419560538L;

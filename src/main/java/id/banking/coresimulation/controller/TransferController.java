@@ -21,12 +21,12 @@ public class TransferController {
     }
 
     @PostMapping("/last-history")
-    public PagingBaseResponse<TransactionHistoryDto> lastHistory(@RequestBody @Valid PagingBaseRequest request)  {
+    public PagingBaseResponse<TransactionHistoryDto> lastHistory(@RequestBody LastTransactionHistoryRequest request)  {
         return transactionService.lastHistoryTransactions(request);
     }
 
     @PostMapping("/filter-history")
-    public PagingBaseResponse<TransactionHistoryDto> filterHistory(@RequestBody @Valid TransactionHistoryRequest request)  {
+    public PagingBaseResponse<TransactionHistoryDto> filterHistory(@RequestBody @Valid TransactionHistoryFilterRequest request)  {
         return transactionService.filterHistoryTransactions(request);
     }
 

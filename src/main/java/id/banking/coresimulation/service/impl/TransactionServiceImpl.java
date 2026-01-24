@@ -126,7 +126,7 @@ public class TransactionServiceImpl implements TransactionService {
     }
 
     @Override
-    public PagingBaseResponse<TransactionHistoryDto> lastHistoryTransactions(PagingBaseRequest transferRequest) {
+    public PagingBaseResponse<TransactionHistoryDto> lastHistoryTransactions(LastTransactionHistoryRequest transferRequest) {
         log.info("star transactionHistory");
         try {
             PagingBaseResponse<TransactionHistoryDto>  response = new PagingBaseResponse<>();
@@ -138,7 +138,7 @@ public class TransactionServiceImpl implements TransactionService {
             Date fromDate = Date.from(thirtyDaysAgo.atZone(ZoneId.systemDefault()).toInstant());
             PageRequest pageable = PageRequest.of(transferRequest.getPage(), transferRequest.getSize(),
                     Sort.by(Sort.Direction.DESC,
-                            "createdAt"));
+                            "trxTime"));
 
             Page<TransactionHistory> transactionHistories = transactionHistoryRepository.findLast30DaysByAccount(
                     customerAccount.get().getAccountNumber(),
@@ -167,12 +167,12 @@ public class TransactionServiceImpl implements TransactionService {
             throw new DataNotFoundException(e.getMessage());
         }catch(Exception e) {
             log.error("error transaction history : {}",e.getMessage());
-            throw  new GeneralException(e.getMessage());
+            throw new GeneralException(e.getMessage());
         }
     }
 
     @Override
-    public PagingBaseResponse<TransactionHistoryDto> filterHistoryTransactions(PagingBaseRequest transferRequest) {
+    public PagingBaseResponse<TransactionHistoryDto> filterHistoryTransactions(TransactionHistoryFilterRequest transferRequest) {
         return null;
     }
 }
