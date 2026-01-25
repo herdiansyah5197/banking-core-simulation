@@ -20,11 +20,14 @@ public interface CustomerAccountRepository extends JpaRepository<CustomerAccount
             ca.balance,
             ca.accountStatus,
             ca.accountNumber,
-            ca.holdBalance
+            ca.holdBalance,
+            cp.name
         )
-        from CustomerAccount ca
+        from CustomerAccount ca join
+            CustomerProfileDetail cp on
+                cp.id = ca.customerId
         where ca.accountNumber = :accNum
-    """)
+   """)
     Optional<BalanceCustomerResponse> inquiryBalance(@Param("accNum") String accNum);
 
     Optional<CustomerAccount> findByAccountNumber(String accNum);

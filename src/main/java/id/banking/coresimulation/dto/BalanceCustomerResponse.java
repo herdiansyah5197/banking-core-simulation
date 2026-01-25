@@ -18,15 +18,17 @@ public class BalanceCustomerResponse implements Serializable {
     private Integer statusAccount;
     private String accountNumber;
     private BigDecimal holdBalance;
+    private String accountOwnerName;
 
     public BalanceCustomerResponse(BigDecimal balance,
                                    Integer statusAccount,
                                    String accountNumber,
-                                   BigDecimal holdBalance
+                                   BigDecimal holdBalance,String accountOwnerName
     ){
         this.balance = balance;
         this.statusAccount = statusAccount;
         this.accountNumber = accountNumber;
         this.holdBalance = holdBalance;
+        this.accountOwnerName = accountOwnerName;
     }
 }
