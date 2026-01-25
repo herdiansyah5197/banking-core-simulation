@@ -1,6 +1,5 @@
 package id.banking.coresimulation.dto;
 
-import id.banking.coresimulation.constant.TransactionType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

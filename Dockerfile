@@ -1,26 +1,23 @@
-# Base image Java
-FROM eclipse-temurin:21-jdk-alpine
+# ===== Build stage =====
+FROM maven:3.9.6-eclipse-temurin-21 AS build
+WORKDIR /build
 
-# Working directory di container
-WORKDIR /app
-
-# Copy pom & sources
 COPY pom.xml .
-COPY src ./src
+RUN mvn dependency:go-offline
 
-# Clean install + package
+COPY src ./src
 RUN mvn clean package -DskipTests
 
-# Stage 2: Run jar
+
+# ===== Runtime stage =====
 FROM eclipse-temurin:21-jdk-alpine
 WORKDIR /app
 
-# Copy jar dari stage 1
-COPY target/banking-core-simulation-0.0.1-SNAPSHOT.jar app.jar
+COPY --from=build /build/target/banking-core-simulation-0.0.1-SNAPSHOT.jar app.jar
 
-# Set environment
 ENV SPRING_PROFILES_ACTIVE=dev
-ENV SERVER_SERVLET_CONTEXT_PATH=/api/core-sumulation
+ENV SERVER_SERVLET_CONTEXT_PATH=/api/core-simulation
 
-# Jalankan Spring Boot
+EXPOSE 8080
+
 ENTRYPOINT ["java","-jar","app.jar"]
