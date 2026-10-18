@@ -21,7 +21,7 @@ public class TransactionController {
     }
 
     @PostMapping("/last-history")
-    public PagingBaseResponse<TransactionHistoryDto> lastHistory(@RequestBody LastTransactionHistoryRequest request)  {
+    public PagingBaseResponse<TransactionHistoryDto> lastHistory(@RequestBody @Valid LastTransactionHistoryRequest request)  {
         return transactionService.lastHistoryTransactions(request);
     }
 

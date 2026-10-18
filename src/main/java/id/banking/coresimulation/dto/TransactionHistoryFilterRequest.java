@@ -9,6 +9,8 @@ import lombok.experimental.SuperBuilder;
 
 import java.io.Serial;
 import java.io.Serializable;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -29,6 +31,8 @@ public class TransactionHistoryFilterRequest extends PagingBaseRequest implement
     private String endDate = "";
 
     @Schema(description = "account number ", example = "1110000002")
+    @NotBlank
+    @Size(max = 50)
     private String accountNumber;
 
 

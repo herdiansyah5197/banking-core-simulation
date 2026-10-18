@@ -7,6 +7,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import org.springframework.data.jpa.repository.Lock;
+import jakarta.persistence.LockModeType;
 
 import java.util.List;
 import java.util.Optional;
@@ -31,5 +33,9 @@ public interface CustomerAccountRepository extends JpaRepository<CustomerAccount
     Optional<BalanceCustomerResponse> inquiryBalance(@Param("accNum") String accNum);
 
     Optional<CustomerAccount> findByAccountNumber(String accNum);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select a from CustomerAccount a where a.accountNumber = :accountNumber")
+    Optional<CustomerAccount> findByAccountNumberForUpdate(@Param("accountNumber") String accountNumber);
 
 }

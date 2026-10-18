@@ -15,10 +15,11 @@ public interface TransactionHistoryRepository extends JpaRepository<TransactionH
 
     @Query("""
     SELECT t FROM TransactionHistory t
-    WHERE (t.accountNumber = :accountNumber OR t.destinationAccountNumber = :accountNumber)
+    WHERE ((t.trxType = 'DEBIT' AND t.accountNumber = :accountNumber)
+        OR (t.trxType = 'CREDIT' AND t.destinationAccountNumber = :accountNumber))
       AND t.customerId = :customerId
       AND t.trxTime >= :fromDate
-    ORDER BY t.trxTime DESC
+    ORDER BY t.trxTime DESC, t.id DESC
     """)
     Page<TransactionHistory> findLast30DaysByAccount(
             @Param("accountNumber") String accountNumber,
@@ -29,10 +30,11 @@ public interface TransactionHistoryRepository extends JpaRepository<TransactionH
 
     @Query("""
     SELECT t FROM TransactionHistory t
-    WHERE (t.accountNumber = :accountNumber OR t.destinationAccountNumber = :accountNumber)
+    WHERE ((t.trxType = 'DEBIT' AND t.accountNumber = :accountNumber)
+        OR (t.trxType = 'CREDIT' AND t.destinationAccountNumber = :accountNumber))
       AND t.customerId = :customerId
-      AND t.trxTime BETWEEN :startDate AND :endDate
-    ORDER BY t.trxTime DESC
+      AND t.trxTime >= :startDate AND t.trxTime < :endDate
+    ORDER BY t.trxTime DESC, t.id DESC
 """)
     Page<TransactionHistory> findByAccountAndDateRange(
             @Param("accountNumber") String accountNumber,

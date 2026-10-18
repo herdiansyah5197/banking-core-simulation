@@ -8,6 +8,8 @@ import lombok.experimental.SuperBuilder;
 
 import java.io.Serial;
 import java.io.Serializable;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Max;
 
 @Data
 @SuperBuilder
@@ -19,8 +21,11 @@ public class PagingBaseRequest implements Serializable {
     private static final long serialVersionUID = 4381756146869094991L;
 
     @Builder.Default
+    @Min(0)
     private int page = 0;
 
     @Builder.Default
+    @Min(1)
+    @Max(100)
     private int size = 10;
 }

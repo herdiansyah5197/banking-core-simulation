@@ -17,7 +17,8 @@ public class LastTransactionHistoryRequest extends PagingBaseRequest implements 
     private static final long serialVersionUID = -3339375400419560538L;
 
     @Schema(description = "account number ", example = "1110000002")
-    @NonNull
+    @jakarta.validation.constraints.NotBlank
+    @jakarta.validation.constraints.Size(max = 50)
     private String accountNumber;
 
 

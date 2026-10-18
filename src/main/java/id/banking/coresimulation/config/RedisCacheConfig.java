@@ -24,7 +24,7 @@ public class RedisCacheConfig {
 
         RedisCacheConfiguration defaultConfig =
                 RedisCacheConfiguration.defaultCacheConfig()
-                        .entryTtl(Duration.ofMinutes(cacheDefaultSeconds))
+                        .entryTtl(Duration.ofSeconds(cacheDefaultSeconds))
                         .disableCachingNullValues();
 
         Map<String, RedisCacheConfiguration> cacheConfigs = new HashMap<>();

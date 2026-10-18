@@ -23,4 +23,5 @@ public class TransferResponse implements Serializable {
     private String sourceAccountNumber;
     private boolean success;
     private String destinationAccountNumber;
+    private String referenceNo;
 }
